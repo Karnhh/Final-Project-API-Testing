@@ -1,0 +1,42 @@
+info:
+  name: Logout
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: http://localhost:3004/auth/logout
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        let access_token = res.body.token
+
+        bru.setEnvVar("token", access_token)
+    - type: tests
+      code: |-
+        test("should return create success 201", function () {
+          
+          const status = res.getStatus();
+          const body = res.getBody();
+          
+          expect(status).to.equal(201);
+        });
+
+        test("should return token as empty string", function () {
+          const body = res.getBody();
+
+          expect(body.token).to.be.a("string");
+          expect(body.token).to.equal("");
+        });
+  assertions:
+    - expression: ""
+      operator: matches
+      value: ""
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

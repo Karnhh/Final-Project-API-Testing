@@ -1,0 +1,73 @@
+info:
+  name: Login - Success
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:3004/auth/login
+  body:
+    type: json
+    data: |-
+      {
+        "email": "john@email.com",
+        "password": "Password123"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        let access_token = res.body.token
+
+        bru.setEnvVar("token", access_token)
+    - type: tests
+      code: |-
+        test("should return create success 201", function () {
+          
+          const status = res.getStatus();
+          const body = res.getBody();
+          
+          expect(status).to.equal(201);
+        });
+
+        test("should return role as non-empty string", function () {
+          const body = res.getBody();
+
+          expect(body.role).to.be.a("string");
+          expect(body.role).to.not.equal("");
+        });
+
+        test("valid role", function () {
+          const body = res.getBody();
+
+          expect(body.role).to.be.oneOf(["Admin", "Customer", "Staff"]);
+        });
+
+        test("should return token as non-empty string", function () {
+          const body = res.getBody();
+
+          expect(body.token).to.be.a("string");
+          expect(body.token).to.not.equal("");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.role
+      operator: isString
+    - expression: res.body.token
+      operator: isString
+    - expression: res.body.token
+      operator: isNotEmpty
+    - expression: res.body.role
+      operator: isNotEmpty
+    - expression: ""
+      operator: matches
+      value: ""
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

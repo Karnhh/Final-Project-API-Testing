@@ -1,0 +1,52 @@
+info:
+  name: View All Reservations (Admin)
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: http://localhost:3004/admin/reservations
+  headers:
+    - name: Authorization
+      value: "{{token}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should not return authentication required message", function () {
+          const body = res.getBody();
+
+          if (body.message) {
+            expect(body.message).to.not.equal("Authentication required");
+          }
+        });
+
+        test("should return status 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return valid reservation data", function () {
+          const body = res.getBody();
+
+          expect(body.reservationId).to.be.a("number").and.to.be.above(0);
+          expect(body.tableId).to.be.a("number").and.to.be.above(0);
+          expect(body.customerName).to.be.a("string").and.to.not.be.empty;
+        });
+
+        test("should return valid reservation status", function () {
+          const body = res.getBody();
+
+          expect(body.status).to.be.oneOf([
+            "CONFIRMED",
+            "PENDING",
+            "CANCELLED"
+          ]);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

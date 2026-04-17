@@ -1,0 +1,56 @@
+info:
+  name: Register - Missing Value
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:3004/auth/register
+  body:
+    type: json
+    data: |-
+      {
+        "name": "John Smith",
+        "email": "john@email.com",
+        "password": "Password123",
+        "phone": 
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return error 400", function () {
+          const status = res.getStatus();
+          const body = res.getBody();
+          
+          expect(status).to.equal(400);
+        });
+
+        test("should return error message", function () {
+          const status = res.getStatus();
+          const body = res.getBody();
+          
+          expect(body.message).to.equal("Invalid input data");
+        });
+
+        test("should NOT contain userId", function () {
+          const body = res.getBody();
+
+          expect(body).to.not.have.property("userId");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+    - expression: res.body.message
+      operator: eq
+      value: Invalid input data
+    - expression: res.body.userId
+      operator: isUndefined
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

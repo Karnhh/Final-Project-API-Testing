@@ -1,0 +1,29 @@
+info:
+  name: Delete Reservations - Success
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: http://localhost:3004/reservations/5001
+  headers:
+    - name: Authorization
+      value: "{{token}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return cancellation message", function () {
+          const body = res.getBody();
+
+          expect(res.getStatus()).to.equal(200);
+          expect(body.message).to.equal("Reservation cancelled");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

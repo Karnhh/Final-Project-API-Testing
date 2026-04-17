@@ -1,0 +1,58 @@
+info:
+  name: "Register - Success "
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3004/auth/register
+  body:
+    type: json
+    data: |-
+      {
+        "name": "John Smith",
+        "email": "john@email.com",
+        "password": "Password123",
+        "phone": "0812345678"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return create success 201", function () {
+          
+          const status = res.getStatus();
+          const body = res.getBody();
+          
+          expect(status).to.equal(201);
+        });
+
+        test("should return success message", function () {
+          
+          const status = res.getStatus();
+          const body = res.getBody();
+          
+          expect(body.message).to.equal("Registration successful");
+        });
+
+        test("should return userId as number", function () {
+          const body = res.getBody();
+
+          expect(body.userId).to.be.a("number");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.message
+      operator: eq
+      value: Registration successful
+    - expression: res.body.userId
+      operator: isNumber
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

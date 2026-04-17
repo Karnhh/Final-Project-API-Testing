@@ -1,0 +1,32 @@
+info:
+  name: Delete Reservations - Not found
+  type: http
+  seq: 17
+
+http:
+  method: DELETE
+  url: http://localhost:3004/reservations/5002
+  headers:
+    - name: Authorization
+      value: "{{token}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return status 404 when resource not found", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("should return not found message", function () {
+          const body = res.getBody();
+
+          expect(body.message).to.equal("Reservation not found");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

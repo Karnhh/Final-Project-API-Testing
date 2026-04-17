@@ -1,0 +1,81 @@
+info:
+  name: Create Reservation - Success
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://localhost:3004/reservations
+  headers:
+    - name: Authorization
+      value: "{{token}}"
+  body:
+    type: json
+    data: |-
+      {
+        "date": "2026-05-20",
+        "time": "18:00",
+        "guestCount": 4,
+        "specialRequest": "Window seat"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return status 201", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("should have reservationId", function () {
+          const body = res.getBody();
+
+          expect(body).to.have.property("reservationId");
+        });
+
+        test("reservationId should be number", function () {
+          const body = res.getBody();
+
+          expect(body.reservationId).to.be.a("number");
+        });
+
+        test("reservationId should be greater than 0", function () {
+          const body = res.getBody();
+
+          expect(body.reservationId).to.be.above(0);
+        });
+
+        test("should have status", function () {
+          const body = res.getBody();
+
+          expect(body).to.have.property("status");
+        });
+
+        test("status should be string", function () {
+          const body = res.getBody();
+
+          expect(body.status).to.be.a("string");
+        });
+
+        test("status should not be empty", function () {
+          const body = res.getBody();
+
+          expect(body.status).to.not.be.empty;
+        });
+
+        test("status should be valid value", function () {
+          const body = res.getBody();
+
+          expect(body.status).to.be.oneOf([
+            "CONFIRMED",
+            "PENDING",
+            "CANCELLED"
+          ]);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

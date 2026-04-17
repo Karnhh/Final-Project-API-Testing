@@ -1,0 +1,47 @@
+info:
+  name: Create Reservation - Table not available
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: http://localhost:3004/reservations
+  headers:
+    - name: Authorization
+      value: "{{token}}"
+  body:
+    type: json
+    data: |-
+      {
+        "date": "2026-05-21",
+        "time": "18:00",
+        "guestCount": 4,
+        "specialRequest": "Window seat"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return status 409 when table is not available", function () {
+          expect(res.getStatus()).to.equal(409);
+        });
+
+        test("should return valid error message", function () {
+          const body = res.getBody();
+
+          expect(body.message).to.be.a("string").and.to.not.be.empty;
+        });
+
+        test("should return table not available message", function () {
+          const body = res.getBody();
+
+          expect(body.message).to.equal("Table not available");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
